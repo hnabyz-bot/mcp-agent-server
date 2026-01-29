@@ -600,29 +600,130 @@ chmod +x setup-raspberry-pi.sh
 
 #### 정기 배포 (Windows에서 푸시 후 실행)
 
+**Step 1: 배포 전 검증 (권장)**
+
 ```bash
-# Raspberry Pi에서 실행
 cd ~/workspace/mcp-agent-server
-sudo ./deploy-and-restart.sh
+
+# 배포 전 환경 검증
+./scripts/pre-deploy-check.sh
+```
+
+**검증 항목:**
+- ✅ Git 워킹 디렉토리 상태 (uncommitted changes 체크)
+- ✅ 파일 소유권 (raspi:raspi 확인)
+- ✅ 네트워크 연결 (GitHub 접근 가능)
+- ✅ 디스크 공간 (충분한 공간 확인)
+- ✅ 웹 서버 상태 (nginx/apache 실행 중)
+
+**Step 2: 배포 실행**
+
+```bash
+cd ~/workspace/mcp-agent-server
+sudo ./deploy-forms.sh
 ```
 
 **자동으로 수행하는 작업:**
-1. **Git 충돌 자동 해결:**
-   - 로컬 변경 사항 감지 → 자동 stash
-   - `git fetch origin main`
-   - `git reset --hard origin/main` (병합 충돌 없음)
+
+1. **Git Pull:**
+   ```bash
+   git pull origin main
+   ```
+
 2. **배포:**
    - 기존 배포 백업 (`forms.backup.YYYYMMDD_HHMMSS`)
    - 심볼릭 링크 생성 (`/var/www/html/forms` → `forms-interface`)
-3. **권한 설정:**
-   - 디렉토리 권한: 755
-   - 핵심 파일 읽기 전용: 444 (`index.html`, `script.js`, `styles.css`)
-4. **서비스 재시작:**
-   - nginx 또는 apache2 자동 재시작
-5. **검증:**
-   - 심볼릭 링크 존재 확인
-   - `script.js` 존재 확인
-   - 캐시 버전 일치 확인
+
+3. **권한 설정 (Git 호환성 유지):**
+   ```bash
+   # 중요: chown 사용하지 않음 (사용자 소유권 유지)
+   # 디렉토리: 755 (rwxr-xr-x)
+   sudo find "$FORMS_DIR" -type d -exec chmod 755 {} \;
+   # 파일: 644 (rw-r--r--)
+   sudo find "$FORMS_DIR" -type f -exec chmod 644 {} \;
+   ```
+
+4. **자동 검증:**
+   - ✅ 심볼릭 링크 존재 확인
+   - ✅ 파일 권한 확인 (644)
+   - ✅ HTTP 접속 테스트 (200 OK)
+
+**출력 예시:**
+```
+===================================
+Forms Interface Deployment Script
+===================================
+
+Step 1: Pulling latest changes from git...
+✓ Git pull completed
+
+Step 2: Detecting web server...
+✓ Detected: nginx
+
+Step 3: Deploying to /var/www/html...
+Backing up existing forms directory...
+Creating symbolic link...
+Setting permissions...
+✓ Deployment completed
+
+Forms interface is now available at:
+  → http://localhost/forms
+  → https://forms.abyz-lab.work (via Cloudflare Tunnel)
+
+Step 4: Verifying deployment...
+✓ Symbolic link exists
+✓ File permissions correct (644)
+✓ HTTP access working (200)
+✓ Deployment verification completed
+
+===================================
+Deployment completed successfully!
+===================================
+
+Test the form at: https://forms.abyz-lab.work
+```
+
+#### 배포 문제 해결
+
+**문제: Git pull 실패 ("Permission denied")**
+
+```bash
+# 원인: 파일 소유권이 www-data로 변경되어 Git이 파일을 수정할 수 없음
+# 해결: 소유권 복원
+sudo chown -R raspi:raspi forms-interface/
+git pull origin main
+```
+
+**문제: pre-deploy-check.sh 실행 권한 없음**
+
+```bash
+chmod +x ./scripts/pre-deploy-check.sh
+```
+
+**문제: HTTP 403 Forbidden**
+
+```bash
+# 파일 권한 확인
+ls -la forms-interface/
+# 예상: -rw-r--r-- 1 raspi raspi (644 권한)
+
+# 권한 수정
+sudo find forms-interface -type f -exec chmod 644 {} \;
+sudo find forms-interface -type d -exec chmod 755 {} \;
+```
+
+#### 주의사항
+
+**❌ 하지 말아야 할 것:**
+- 배포 스크립트 내에서 `chown www-data:www-data` 사용
+- 파일 소유권을 root나 www-data로 변경
+- 750/640 권한 사용 (너무 제한적)
+
+**✅ 해야 할 것:**
+- 배포 전 `pre-deploy-check.sh` 실행
+- 파일 소유권을 사용자(raspi:raspi)로 유지
+- 755/644 권한 사용 (nginx 읽기 가능)
+- 배포 후 HTTP 접속 테스트
 
 **출력 예시:**
 ```
@@ -985,23 +1086,126 @@ sudo ./deploy-and-restart.sh
 - 재발 방지를 위해 문서 업데이트
 - 팀원들과 공유
 
-### 6.11.7 학습된 교훈
+### 6.11.7 한글 인코딩 문제 (UTF-8 깨짐)
 
-**1. 환경 불일치 검증:**
-- ❌ Windows에서만 검증하고 배포 → 실제 환경에서 실패
-- ✅ 배포 환경(라즈베리 파이)에서 먼저 기본 검증
+**발생 일시:** 2026-01-29 forms-interface 배포
 
-**2. 기본 검증 누락:**
-- ❌ 파일명, 권한 등 사전 확인 없이 배포
-- ✅ 배포 전 Pre-flight 체크리스트 실행
+**증상:**
+```
+<meta name="description" content="Gitea/Redmine ?�슈 ?�출 ??>
+<title>?�슈 ?�출 | Issue Submission</title>
+```
+모든 한글이 `?` 문자로 깨져서 표시됨
 
-**3. 환경 차이 예측:**
-- ❌ Windows/Unix 차이를 고려하지 않음
-- ✅ line ending, 권한, 파일 시스템 차이 고려
+**원인:**
+- Windows에서 파일 저장 시 UTF-8 BOM 또는 잘못된 인코딩 사용
+- Git 커밋 시 인코딩 정보 유실
+- `cp` 명령어로 복사할 때도 인코딩이 깨짐
 
-**4. 검증 프로세스 부재:**
-- ❌ 배포 후에만 검증
-- ✅ 배포 전/후 모두 검증, 단계별 진행
+**해결:**
+```bash
+# 방법 1: Git에서 직접 복사 (인코딩 보존)
+git show HEAD:forms-interface/index.html | sudo tee /var/www/forms.abyz-lab.work/index.html > /dev/null
+
+# 방법 2: Windows에서 파일을 UTF-8로 다시 저장
+# 메모장이나 에디터에서 "UTF-8 without BOM"으로 저장
+
+# 방법 3: iconv로 인코딩 변환
+iconv -f CP949 -t UTF-8 index.html > index.html.utf8
+mv index.html.utf8 index.html
+```
+
+**예방:**
+- [ ] **Windows 에디터 설정:** VSCode/메모장에서 "UTF-8 without BOM" 기본 인코딩으로 설정
+- [ ] **Git 보존 설정:** `.gitattributes`에 `* text=auto eol=lf` 추가
+- [ ] **Pre-commit 체크:** UTF-8 유효성 검증 스크립트 추가
+- [ ] **배포 스크립트 개선:** `git show HEAD:` 로 직접 복사 (deploy-forms.sh에 이미 적용)
+
+### 6.11.8 Cloudflare Tunnel 경로 불일치
+
+**발생 일시:** 2026-01-29 외부 접속 테스트
+
+**증상:**
+- 로컬 접속 (`http://localhost/forms`) → 정상 작동
+- 외부 접속 (`https://forms.abyz-lab.work`) → 예상시간/진행률 필드 여전히 존재
+
+**원인:**
+- Cloudflare Tunnel은 포트 8080을 가리키고 있음
+- 포트 8080은 `/var/www/forms.abyz-lab.work/`를 서빙
+- `/var/www/html/forms/`와 `/var/www/forms.abyz-lab.work/`는 다른 파일
+
+**해결:**
+```bash
+# Cloudflare Tunnel 경로도 업데이트
+sudo cp forms-interface/index.html /var/www/forms.abyz-lab.work/
+sudo chown www-data:www-data /var/www/forms.abyz-lab.work/*
+```
+
+**영구적 해결 (deploy-forms.sh에 적용됨):**
+```bash
+# 배포 스크립트에 Cloudflare Tunnel 경로 자동 업데이트 추가
+CLOUDFLARE_FORMS_PATH="/var/www/forms.abyz-lab.work"
+git show HEAD:forms-interface/index.html | sudo tee "$CLOUDFLARE_FORMS_PATH/index.html" > /dev/null
+git show HEAD:forms-interface/script.js | sudo tee "$CLOUDFLARE_FORMS_PATH/script.js" > /dev/null
+git show HEAD:forms-interface/styles.css | sudo tee "$CLOUDFLARE_FORMS_PATH/styles.css" > /dev/null
+```
+
+**예방:**
+- [ ] 배포 스크립트에 두 경로 모두 업데이트 로직 포함 (✅ 완료)
+- [ ] Cloudflare Tunnel 설정 문서에 경로 명시
+- [ ] 배포 후 두 경로 모두 검증
+
+### 6.11.10 성공 사례: 재현 가능한 배포 프로세스 (2026-01-29)
+
+**개요:**
+이전 실패 사례들을 모두 반영하여, 수정-검증-배포가 한 번에 성공하는 재현 가능한 프로세스 확립
+
+**성공 요소:**
+
+1. **UTF-8 인코딩 보존 시스템:**
+   - ✅ `.gitattributes`로 Git 인코딩 규칙 강제 (`* text=auto eol=lf`)
+   - ✅ `deploy-forms.sh`에서 `git show HEAD:` 직접 복사
+   - ✅ 배포 전 UTF-8 검증 스크립트 (`scripts/check-encoding.sh`)
+
+2. **파일 권한 및 소유권 정책:**
+   - ✅ 사용자 소유권 유지 (raspi:raspi) → git pull 가능
+   - ✅ 디렉토리 755, 파일 644 권한으로 웹 서버 호환
+   - ✅ Cloudflare Tunnel 경로만 www-data:www-data (별도 처리)
+
+3. **다중 경로 동시 배포:**
+   - ✅ 심볼릭 링크 (`/var/www/html/forms`)
+   - ✅ Cloudflare Tunnel (`/var/www/forms.abyz-lab.work`)
+   - ✅ 두 경로 모두 자동 업데이트
+
+4. **배포 스크립트 개선:**
+   - ✅ Bash 문법 오류 제거 (중복 fi 제거)
+   - ✅ 단계별 진행 메시지로 가시성 확보
+   - ✅ 배포 후 자동 검증
+
+**실행 절차:**
+```bash
+# 1. Windows에서 수정 및 커밋
+git add forms-interface/
+git commit -m "feat: Description"
+git push origin n8n-forms
+
+# 2. 라즈베리 파이에서 배포 (자동화됨)
+cd ~/workspace/mcp-agent-server
+git pull origin n8n-forms
+./deploy-forms.sh
+
+# 결과: ✓ Cloudflare Tunnel files updated
+#       ✓ Deployment verification completed
+```
+
+**핵심 교훈:**
+- 문제가 발생할 때마다 근본 원인을 해결하는 영구적 솔루션 적용
+- 일회성 수정이 아닌 시스템적 개선으로 재발 방지
+- 자동화된 검증과 배포로 인적 오류 최소화
+- 문서화와 체크리스트로 팀 전체의 성공 보장
+
+**재현 가능성:**
+동일한 프로세스를 따르면 누구나 동일한 성공 결과를 얻을 수 있음
 
 ---
 

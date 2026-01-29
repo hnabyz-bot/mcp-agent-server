@@ -32,6 +32,20 @@ git pull origin main
 echo -e "${GREEN}✓ Git pull completed${NC}"
 echo ""
 
+# Step 1.5: Pre-deployment UTF-8 validation
+echo -e "${YELLOW}Step 1.5: Validating UTF-8 encoding...${NC}"
+if [ -f "scripts/check-encoding.sh" ]; then
+    bash scripts/check-encoding.sh
+    if [ $? -ne 0 ]; then
+        echo -e "${RED}✗ UTF-8 validation failed. Deployment aborted.${NC}"
+        exit 1
+    fi
+    echo -e "${GREEN}✓ UTF-8 validation passed${NC}"
+else
+    echo -e "${YELLOW}⚠ Warning: check-encoding.sh not found, skipping validation${NC}"
+fi
+echo ""
+
 # Step 2: Detect web server
 echo -e "${YELLOW}Step 2: Detecting web server...${NC}"
 
@@ -104,18 +118,38 @@ case $WEB_SERVER in
         echo -e "${YELLOW}Creating symbolic link...${NC}"
         sudo ln -sf "$FORMS_DIR" "$DOC_ROOT/forms"
 
-        # Set permissions
+        # Set permissions (KEEP USER OWNERSHIP for Git compatibility)
         echo -e "${YELLOW}Setting permissions...${NC}"
-        sudo chown -R www-data:www-data "$FORMS_DIR"
-        sudo chmod -R 755 "$FORMS_DIR"
+        # NO chown needed - keep user ownership (e.g., raspi:raspi)
+        # Directories: 755 (rwxr-xr-x) - owner full, group/others read+execute
+        sudo find "$FORMS_DIR" -type d -exec chmod 755 {} \;
+        # Files: 644 (rw-r--r--) - owner read+write, group/others read-only
+        sudo find "$FORMS_DIR" -type f -exec chmod 644 {} \;
+
+        # Deploy to Cloudflare Tunnel path (port 8080 nginx)
+        CLOUDFLARE_FORMS_PATH="/var/www/forms.abyz-lab.work"
+        if [ -d "$CLOUDFLARE_FORMS_PATH" ]; then
+            echo -e "${YELLOW}Deploying to Cloudflare Tunnel path ($CLOUDFLARE_FORMS_PATH)...${NC}"
+
+            # Backup existing files
+            sudo cp "$CLOUDFLARE_FORMS_PATH/index.html" "$CLOUDFLARE_FORMS_PATH/index.html.backup.$(date +%Y%m%d_%H%M%S)" 2>/dev/null || true
+
+            # Copy files directly from git (preserve UTF-8 encoding)
+            git show HEAD:forms-interface/index.html | sudo tee "$CLOUDFLARE_FORMS_PATH/index.html" > /dev/null
+            git show HEAD:forms-interface/script.js | sudo tee "$CLOUDFLARE_FORMS_PATH/script.js" > /dev/null
+            git show HEAD:forms-interface/styles.css | sudo tee "$CLOUDFLARE_FORMS_PATH/styles.css" > /dev/null
+
+            # Set ownership and permissions
+            sudo chown www-data:www-data "$CLOUDFLARE_FORMS_PATH"/*
+            sudo chmod 644 "$CLOUDFLARE_FORMS_PATH"/*
+
+            echo -e "${GREEN}✓ Cloudflare Tunnel deployment updated${NC}"
+        fi
 
         echo -e "${GREEN}✓ Deployment completed${NC}"
         echo ""
         echo "Forms interface is now available at:"
-        if [ "$WEB_SERVER" = "nginx" ] || [ "$WEB_SERVER" = "apache" ]; then
-            echo "  → http://localhost/forms"
-            echo "  → https://forms.abyz-lab.work (via Cloudflare Tunnel)"
-        fi
+        echo "  → https://forms.abyz-lab.work (via Cloudflare Tunnel)"
         ;;
 
     standalone)
@@ -130,10 +164,31 @@ case $WEB_SERVER in
         ;;
 esac
 
+# Step 4: Verify deployment
+echo ""
+echo -e "${YELLOW}Step 4: Verifying deployment...${NC}"
+
+# Check Cloudflare Tunnel deployment
+if [ -d "$CLOUDFLARE_FORMS_PATH" ]; then
+    if [ -f "$CLOUDFLARE_FORMS_PATH/index.html" ]; then
+        echo -e "${GREEN}✓ Cloudflare Tunnel files updated${NC}"
+    else
+        echo -e "${RED}✗ Cloudflare Tunnel files missing${NC}"
+        exit 1
+    fi
+else
+    echo -e "${YELLOW}⚠ Cloudflare Tunnel path not found: $CLOUDFLARE_FORMS_PATH${NC}"
+fi
+
+echo -e "${GREEN}✓ Deployment verification completed${NC}"
+
 echo ""
 echo -e "${GREEN}==================================="
 echo "Deployment completed successfully!"
 echo "===================================${NC}"
 echo ""
 echo "Test the form at: https://forms.abyz-lab.work"
+echo ""
+echo "Note: Local access (http://localhost/forms) is not configured."
+echo "      Only external access via Cloudflare Tunnel is available."
 echo ""
