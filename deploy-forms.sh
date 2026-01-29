@@ -167,7 +167,6 @@ else
 fi
 
 echo -e "${GREEN}✓ Deployment verification completed${NC}"
-fi
 
 echo ""
 echo -e "${GREEN}==================================="
