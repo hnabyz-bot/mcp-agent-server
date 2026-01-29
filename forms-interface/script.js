@@ -482,7 +482,6 @@ function prepareFormData() {
     formData.append('priority', document.getElementById('priority').value);
     formData.append('labels', document.getElementById('labels').value.trim());
     formData.append('assignee', document.getElementById('assignee').value.trim());
-    formData.append('milestone', document.getElementById('milestone').value.trim());
     formData.append('relatedIssues', document.getElementById('relatedIssues').value.trim());
 
     // Add files
