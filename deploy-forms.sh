@@ -132,45 +132,10 @@ case $WEB_SERVER in
             echo -e "${GREEN}✓ Cloudflare Tunnel deployment updated${NC}"
         fi
 
-        # Configure nginx for forms (local testing)
-        if [ "$WEB_SERVER" = "nginx" ]; then
-            echo -e "${YELLOW}Configuring nginx for local access...${NC}"
-
-            # Create nginx config snippet for forms
-            NGINX_FORMS_CONF="/etc/nginx/snippets/forms-location.conf"
-            sudo tee "$NGINX_FORMS_CONF" > /dev/null << 'EOF'
-# Forms interface location configuration
-location /forms {
-    alias /home/raspi/workspace/mcp-agent-server/forms-interface;
-    index index.html;
-    try_files $uri $uri/ /forms/index.html =404;
-}
-EOF
-
-            # Check if snippet is already included in main config
-            if ! grep -q "snippets/forms-location.conf" /etc/nginx/sites-enabled/default; then
-                # Insert snippet include before the closing brace
-                sudo sed -i '/^\s*}\s*$/i include snippets/forms-location.conf;' /etc/nginx/sites-enabled/default
-            fi
-
-            # Test nginx configuration
-            if sudo nginx -t 2>/dev/null; then
-                echo -e "${GREEN}✓ nginx configuration is valid${NC}"
-                sudo systemctl reload nginx
-                echo -e "${GREEN}✓ nginx reloaded${NC}"
-            else
-                echo -e "${RED}✗ nginx configuration test failed${NC}"
-                echo "Skipping nginx reload. Local access may not work."
-            fi
-        fi
-
         echo -e "${GREEN}✓ Deployment completed${NC}"
         echo ""
         echo "Forms interface is now available at:"
-        if [ "$WEB_SERVER" = "nginx" ] || [ "$WEB_SERVER" = "apache" ]; then
-            echo "  → http://localhost/forms"
-            echo "  → https://forms.abyz-lab.work (via Cloudflare Tunnel on port 8080)"
-        fi
+        echo "  → https://forms.abyz-lab.work (via Cloudflare Tunnel)"
         ;;
 
     standalone)
@@ -186,35 +151,22 @@ EOF
 esac
 
 # Step 4: Verify deployment
-if [ "$WEB_SERVER" = "nginx" ] || [ "$WEB_SERVER" = "apache" ]; then
-    echo ""
-    echo -e "${YELLOW}Step 4: Verifying deployment...${NC}"
+echo ""
+echo -e "${YELLOW}Step 4: Verifying deployment...${NC}"
 
-    # Check symbolic link
-    if [ -L "$DOC_ROOT/forms" ]; then
-        echo -e "${GREEN}✓ Symbolic link exists${NC}"
+# Check Cloudflare Tunnel deployment
+if [ -d "$CLOUDFLARE_FORMS_PATH" ]; then
+    if [ -f "$CLOUDFLARE_FORMS_PATH/index.html" ]; then
+        echo -e "${GREEN}✓ Cloudflare Tunnel files updated${NC}"
     else
-        echo -e "${RED}✗ Symbolic link not found${NC}"
+        echo -e "${RED}✗ Cloudflare Tunnel files missing${NC}"
         exit 1
     fi
+else
+    echo -e "${YELLOW}⚠ Cloudflare Tunnel path not found: $CLOUDFLARE_FORMS_PATH${NC}"
+fi
 
-    # Check file permissions
-    PERM=$(stat -c "%a" "$FORMS_DIR/index.html" 2>/dev/null || stat -f "%A" "$FORMS_DIR/index.html")
-    if [ "$PERM" = "644" ]; then
-        echo -e "${GREEN}✓ File permissions correct (644)${NC}"
-    else
-        echo -e "${YELLOW}⚠ Warning: Unexpected permissions: $PERM (expected 644)${NC}"
-    fi
-
-    # Test HTTP access
-    HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost/forms/ 2>/dev/null || echo "000")
-    if [ "$HTTP_CODE" = "200" ]; then
-        echo -e "${GREEN}✓ HTTP access working (200)${NC}"
-    else
-        echo -e "${YELLOW}⚠ Warning: HTTP returned code $HTTP_CODE${NC}"
-    fi
-
-    echo -e "${GREEN}✓ Deployment verification completed${NC}"
+echo -e "${GREEN}✓ Deployment verification completed${NC}"
 fi
 
 echo ""
@@ -223,4 +175,7 @@ echo "Deployment completed successfully!"
 echo "===================================${NC}"
 echo ""
 echo "Test the form at: https://forms.abyz-lab.work"
+echo ""
+echo "Note: Local access (http://localhost/forms) is not configured."
+echo "      Only external access via Cloudflare Tunnel is available."
 echo ""
