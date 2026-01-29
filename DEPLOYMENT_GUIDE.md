@@ -1155,31 +1155,57 @@ git show HEAD:forms-interface/styles.css | sudo tee "$CLOUDFLARE_FORMS_PATH/styl
 - [ ] Cloudflare Tunnel 설정 문서에 경로 명시
 - [ ] 배포 후 두 경로 모두 검증
 
-### 6.11.9 학습된 교훈
+### 6.11.10 성공 사례: 재현 가능한 배포 프로세스 (2026-01-29)
 
-**1. 환경 불일치 검증:**
-- ❌ Windows에서만 검증하고 배포 → 실제 환경에서 실패
-- ✅ 배포 환경(라즈베리 파이)에서 먼저 기본 검증
+**개요:**
+이전 실패 사례들을 모두 반영하여, 수정-검증-배포가 한 번에 성공하는 재현 가능한 프로세스 확립
 
-**2. 기본 검증 누락:**
-- ❌ 파일명, 권한 등 사전 확인 없이 배포
-- ✅ 배포 전 Pre-flight 체크리스트 실행
+**성공 요소:**
 
-**3. 환경 차이 예측:**
-- ❌ Windows/Unix 차이를 고려하지 않음
-- ✅ line ending, 권한, 파일 시스템 차이 고려
+1. **UTF-8 인코딩 보존 시스템:**
+   - ✅ `.gitattributes`로 Git 인코딩 규칙 강제 (`* text=auto eol=lf`)
+   - ✅ `deploy-forms.sh`에서 `git show HEAD:` 직접 복사
+   - ✅ 배포 전 UTF-8 검증 스크립트 (`scripts/check-encoding.sh`)
 
-**4. 인코딩 문제:**
-- ❌ 인코딩을 고려하지 않고 파일 복사/전송
-- ✅ Git에서 직접 복사하거나 UTF-8 검증 수행
+2. **파일 권한 및 소유권 정책:**
+   - ✅ 사용자 소유권 유지 (raspi:raspi) → git pull 가능
+   - ✅ 디렉토리 755, 파일 644 권한으로 웹 서버 호환
+   - ✅ Cloudflare Tunnel 경로만 www-data:www-data (별도 처리)
 
-**5. 검증 프로세스 부재:**
-- ❌ 배포 후에만 검증
-- ✅ 배포 전/후 모두 검증, 단계별 진행
+3. **다중 경로 동시 배포:**
+   - ✅ 심볼릭 링크 (`/var/www/html/forms`)
+   - ✅ Cloudflare Tunnel (`/var/www/forms.abyz-lab.work`)
+   - ✅ 두 경로 모두 자동 업데이트
 
-**6. 다중 경로 고려:**
-- ❌ 하나의 경로만 배포하고 다른 경로는 확인 안 함
-- ✅ 모든 접속 경로(로컬, 외부, Cloudflare Tunnel) 동시에 배포
+4. **배포 스크립트 개선:**
+   - ✅ Bash 문법 오류 제거 (중복 fi 제거)
+   - ✅ 단계별 진행 메시지로 가시성 확보
+   - ✅ 배포 후 자동 검증
+
+**실행 절차:**
+```bash
+# 1. Windows에서 수정 및 커밋
+git add forms-interface/
+git commit -m "feat: Description"
+git push origin n8n-forms
+
+# 2. 라즈베리 파이에서 배포 (자동화됨)
+cd ~/workspace/mcp-agent-server
+git pull origin n8n-forms
+./deploy-forms.sh
+
+# 결과: ✓ Cloudflare Tunnel files updated
+#       ✓ Deployment verification completed
+```
+
+**핵심 교훈:**
+- 문제가 발생할 때마다 근본 원인을 해결하는 영구적 솔루션 적용
+- 일회성 수정이 아닌 시스템적 개선으로 재발 방지
+- 자동화된 검증과 배포로 인적 오류 최소화
+- 문서화와 체크리스트로 팀 전체의 성공 보장
+
+**재현 가능성:**
+동일한 프로세스를 따르면 누구나 동일한 성공 결과를 얻을 수 있음
 
 ---
 

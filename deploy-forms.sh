@@ -32,6 +32,20 @@ git pull origin main
 echo -e "${GREEN}✓ Git pull completed${NC}"
 echo ""
 
+# Step 1.5: Pre-deployment UTF-8 validation
+echo -e "${YELLOW}Step 1.5: Validating UTF-8 encoding...${NC}"
+if [ -f "scripts/check-encoding.sh" ]; then
+    bash scripts/check-encoding.sh
+    if [ $? -ne 0 ]; then
+        echo -e "${RED}✗ UTF-8 validation failed. Deployment aborted.${NC}"
+        exit 1
+    fi
+    echo -e "${GREEN}✓ UTF-8 validation passed${NC}"
+else
+    echo -e "${YELLOW}⚠ Warning: check-encoding.sh not found, skipping validation${NC}"
+fi
+echo ""
+
 # Step 2: Detect web server
 echo -e "${YELLOW}Step 2: Detecting web server...${NC}"
 
