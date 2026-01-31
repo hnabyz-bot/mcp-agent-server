@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "created_at": "2026-01-30T23:54:34.265233+00:00",
+  "last_updated": "2026-01-30T23:54:54.082459+00:00",
+  "project_name": "mcp-agent-server",
+  "registry_type": "personal",
+  "worktrees": {},
+  "config": {
+    "worktree_root": ".moai/worktrees/{project_name}",
+    "auto_create": true,
+    "auto_sync": false,
+    "cleanup_merged": true,
+    "shallow_clone": false,
+    "default_base": "main",
+    "backup_enabled": true
+  }
+}

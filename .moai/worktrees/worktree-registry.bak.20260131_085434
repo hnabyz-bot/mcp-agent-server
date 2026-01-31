@@ -1,0 +1,14 @@
+{
+  "project_name": "mcp-agent-server",
+  "registry_type": "personal",
+  "worktrees": {},
+  "config": {
+    "worktree_root": ".moai/worktrees/{project_name}",
+    "auto_create": true,
+    "auto_sync": false,
+    "cleanup_merged": true,
+    "shallow_clone": false,
+    "default_base": "main",
+    "backup_enabled": true
+  }
+}

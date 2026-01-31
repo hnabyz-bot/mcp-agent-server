@@ -1,0 +1,35 @@
+{
+  "version": "1.0.0",
+  "created_at": "2026-01-30T23:54:34.265233+00:00",
+  "last_updated": "2026-01-30T23:54:51.976485+00:00",
+  "project_name": "mcp-agent-server",
+  "registry_type": "personal",
+  "worktrees": {
+    "SPEC-TEST": {
+      "id": "SPEC-TEST",
+      "description": "Test worktree",
+      "path": "D:\\git_workspace\\mcp-agent-server\\.moai\\worktrees\\mcp-agent-server\\SPEC-TEST",
+      "branch": "feature/SPEC-TEST-test-worktree",
+      "base_branch": "main",
+      "status": "active",
+      "created_at": "2026-01-30T23:54:34.265233+00:00",
+      "last_accessed": "2026-01-30T23:54:34.265233+00:00",
+      "last_sync": null,
+      "commits_ahead": 0,
+      "commits_behind": 0,
+      "template": null,
+      "developer": null,
+      "priority": "medium",
+      "tags": []
+    }
+  },
+  "config": {
+    "worktree_root": ".moai/worktrees/{project_name}",
+    "auto_create": true,
+    "auto_sync": false,
+    "cleanup_merged": true,
+    "shallow_clone": false,
+    "default_base": "main",
+    "backup_enabled": true
+  }
+}
