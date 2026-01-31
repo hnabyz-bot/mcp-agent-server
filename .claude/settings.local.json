@@ -12,27 +12,38 @@
     ]
   },
   "enabledMcpjsonServers": [
-    "context7"
+    "context7",
+    "sequential-thinking",
+    "stitch",
+    "memory"
   ],
   "companyAnnouncements": [
-    "🗿 MoAI-ADK: 48개 Skills와 Context7 통합 SPEC-First DDD",
-    "⚡ /moai:alfred: 원스탑 Plan→Run→Sync 자동화 (지능형 라우팅)",
-    "🌳 moai-worktree: 병렬 SPEC 개발 - 여러 기능을 동시에 작업",
-    "🤖 Expert Agents: backend, frontend, security, devops, performance, debug, testing, refactoring",
-    "🤖 Manager Agents: git, spec, ddd, docs, quality, project, strategy, claude-code",
-    "🤖 Builder Agents: agent, command, skill, plugin - 커스텀 확장 생성",
-    "📋 워크플로우: /moai:1-plan (SPEC) → /moai:2-run (DDD) → /moai:3-sync (Docs)",
-    "✅ 품질: TRUST 5 + 85%+ 커버리지 + Ralph Engine (LSP + AST-grep)",
-    "🔄 Git 전략: 3-Mode (Manual/Personal/Team) + Smart Merge 설정 업데이트",
-    "📚 팁: moai update --templates-only로 최신 skills와 agents 동기화",
-    "📚 팁: moai-wt new SPEC-XXX로 병렬 개발용 worktree 생성",
-    "💡 하이브리드 모드: Plan은 Claude (Opus/Sonnet), Run/Sync는 GLM으로 비용 절감",
-    "💡 병렬 개발: 터미널1은 Claude, 터미널2+는 'moai glm && claude'로 병렬 실행",
-    "🏆 moai rank: Claude 토큰 사용량 추적 및 rank.mo.ai.kr 리더보드 경쟁"
+    "\ud83d\uddff MoAI-ADK: 48\uac1c Skills\uc640 Context7 \ud1b5\ud569 SPEC-First DDD",
+    "\u26a1 /moai:alfred: \uc6d0\uc2a4\ud0d1 Plan\u2192Run\u2192Sync \uc790\ub3d9\ud654 (\uc9c0\ub2a5\ud615 \ub77c\uc6b0\ud305)",
+    "\ud83c\udf33 moai-worktree: \ubcd1\ub82c SPEC \uac1c\ubc1c - \uc5ec\ub7ec \uae30\ub2a5\uc744 \ub3d9\uc2dc\uc5d0 \uc791\uc5c5",
+    "\ud83e\udd16 Expert Agents: backend, frontend, security, devops, performance, debug, testing, refactoring",
+    "\ud83e\udd16 Manager Agents: git, spec, ddd, docs, quality, project, strategy, claude-code",
+    "\ud83e\udd16 Builder Agents: agent, command, skill, plugin - \ucee4\uc2a4\ud140 \ud655\uc7a5 \uc0dd\uc131",
+    "\ud83d\udccb \uc6cc\ud06c\ud50c\ub85c\uc6b0: /moai:1-plan (SPEC) \u2192 /moai:2-run (DDD) \u2192 /moai:3-sync (Docs)",
+    "\u2705 \ud488\uc9c8: TRUST 5 + 85%+ \ucee4\ubc84\ub9ac\uc9c0 + Ralph Engine (LSP + AST-grep)",
+    "\ud83d\udd04 Git \uc804\ub7b5: 3-Mode (Manual/Personal/Team) + Smart Merge \uc124\uc815 \uc5c5\ub370\uc774\ud2b8",
+    "\ud83d\udcda \ud301: moai update --templates-only\ub85c \ucd5c\uc2e0 skills\uc640 agents \ub3d9\uae30\ud654",
+    "\ud83d\udcda \ud301: moai-wt new SPEC-XXX\ub85c \ubcd1\ub82c \uac1c\ubc1c\uc6a9 worktree \uc0dd\uc131",
+    "\ud83d\udca1 \ud558\uc774\ube0c\ub9ac\ub4dc \ubaa8\ub4dc: Plan\uc740 Claude (Opus/Sonnet), Run/Sync\ub294 GLM\uc73c\ub85c \ube44\uc6a9 \uc808\uac10",
+    "\ud83d\udca1 \ubcd1\ub82c \uac1c\ubc1c: \ud130\ubbf8\ub1101\uc740 Claude, \ud130\ubbf8\ub1102+\ub294 'moai glm && claude'\ub85c \ubcd1\ub82c \uc2e4\ud589",
+    "\ud83c\udfc6 moai rank: Claude \ud1a0\ud070 \uc0ac\uc6a9\ub7c9 \ucd94\uc801 \ubc0f rank.mo.ai.kr \ub9ac\ub354\ubcf4\ub4dc \uacbd\uc7c1"
   ],
   "_meta": {
     "description": "User-specific Claude Code settings (gitignored - never commit)",
     "created_at": "2026-01-26T19:11:35.772021Z",
     "note": "Edit this file to customize your local development environment"
+  },
+  "enableAllProjectMcpServers": true,
+  "env": {
+    "ANTHROPIC_AUTH_TOKEN": "a28407a474914f9bbdc2da24d36f714e.2E44jMkYgJ4jKoEo",
+    "ANTHROPIC_BASE_URL": "https://api.z.ai/api/anthropic",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "glm-4.7-flashx",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "glm-4.7",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "glm-4.7"
   }
 }

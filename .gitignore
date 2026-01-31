@@ -179,3 +179,10 @@ dist-ssr/
 .vercel/
 .netlify/
 .firebase/
+
+# ===========================================
+# MoAI Worktrees
+# ===========================================
+# Exclude worktree directories to prevent tracking of isolated development environments
+.moai/worktrees/
+!/.moai/worktrees/.gitkeep

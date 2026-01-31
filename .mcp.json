@@ -4,16 +4,25 @@
   "mcpServers": {
     "context7": {
       "$comment": "Windows uses cmd /c which loads PATH automatically (no shell wrapper needed)",
-      "command": "{{MCP_SHELL}}",
-      "args": ["/c", "npx -y @upstash/context7-mcp@latest"]
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx -y @upstash/context7-mcp@latest"
+      ]
     },
     "sequential-thinking": {
-      "command": "{{MCP_SHELL}}",
-      "args": ["/c", "npx -y @modelcontextprotocol/server-sequential-thinking"]
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx -y @modelcontextprotocol/server-sequential-thinking"
+      ]
     },
     "stitch": {
-      "command": "{{MCP_SHELL}}",
-      "args": ["/c", "npx -y stitch-mcp"],
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx -y stitch-mcp"
+      ],
       "env": {
         "GOOGLE_CLOUD_PROJECT": "YOUR_PROJECT_ID"
       }
@@ -21,7 +30,10 @@
     "memory": {
       "$comment": "Persistent memory across sessions for user preferences, project context, and learned patterns",
       "command": "{{MCP_SHELL}}",
-      "args": ["/c", "npx -y @modelcontextprotocol/server-memory"]
+      "args": [
+        "/c",
+        "npx -y @modelcontextprotocol/server-memory"
+      ]
     }
   },
   "staggeredStartup": {
