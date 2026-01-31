@@ -36,6 +36,16 @@ git_strategy:
       format: conventional      # conventional, simple
       scope_required: false
 
+    # Worktree settings
+    worktree:
+      enabled: true
+      auto_sync: true
+      sync_strategy: merge
+      sync_interval: daily
+      cleanup_merged: true
+      stale_days: 30
+      base_path: d:/git_workspace
+
   # Personal Mode Settings (GitHub Individual)
   personal:
     workflow: github-flow
@@ -67,6 +77,16 @@ git_strategy:
     commit_style:
       format: conventional
       scope_required: false
+
+    # Worktree settings
+    worktree:
+      enabled: true
+      auto_sync: true
+      sync_strategy: merge
+      sync_interval: daily
+      cleanup_merged: true
+      stale_days: 30
+      base_path: d:/git_workspace
 
   # Team Mode Settings (GitHub Team)
   team:
@@ -102,3 +122,13 @@ git_strategy:
     commit_style:
       format: conventional
       scope_required: true      # Required for team projects
+
+    # Worktree settings
+    worktree:
+      enabled: true
+      auto_sync: true
+      sync_strategy: merge
+      sync_interval: daily
+      cleanup_merged: true
+      stale_days: 30
+      base_path: d:/git_workspace
